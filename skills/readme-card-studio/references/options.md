@@ -27,7 +27,7 @@ Names and limits come from `node scripts/build.mjs --options`. This file says wh
 ## Every card
 
 - **Files:** `folder` (default `assets`), `file` (name without extension), `readmeWidth` (`auto`, `100%`, `49%` for two per row, `32%` for three per row), `alt` (made from the text when empty), `url` (what the card opens).
-- **Size:** `width`, `height` (minimum; the card grows with the text), `pad`, `gap` (between texts). GitHub shows READMEs about 840 px wide: use 840 for a full row, 420 for two per row, 280 for three.
+- **Size:** `width`, `height` (minimum; the card grows with the text), `pad`, `gap` (between texts). GitHub shows READMEs about 840 px wide: use 840 for a full row, 420 for two per row, 280 for three. With `49%` or `32%` the cards stay side by side on phones and their text gets very small; for text that matters there, use `auto` with a `width` of 410 for two or 270 for three, and they stack. Most templates set `readmeWidth`, so write it yourself when it matters.
 - **Frame:** `radius`, `borderWidth`, `borderStyle` (`solid`, `accent`, `gradient`, `dashed`), `bar` (color bar on one side) with `barSize`, `windowBar` (three dots on top).
 - **Background:** `fill` (`solid`, `gradient`, `none`), `angle` of the gradient, `pattern` with `patternOpacity`. Keep patterns under 0.25 so text stays readable.
 - **Letters:** `titleFont`, `titleWeight`, `bodyFont`, `bodyWeight`, `lineHeight`, and sizes `titleSize`, `descSize`, `metricSize`, `stackSize`, `kickerSize`. `kickerUpper` and `kickerSpacing` style the small category label.
@@ -63,7 +63,7 @@ Sections, in the order they start:
 | `projects` | `projectsTitle`, `projects` (the same text options as a project card, with `url`), `perRow` (`"1"`, `"2"`, `"3"`), `shown` (how many stay visible), `moreTitle` (title of the folded rest) |
 | `timeline` | `timelineTitle`, `items` |
 | `stack` | `stackTitle`, `groups` |
-| `text` | `markdown`: free Markdown, for install steps, badges or pictures of your own. Off until you turn it on |
+| `text` | `markdown`: free Markdown, for install steps, badges or pictures of your own. Writing it is enough to show it |
 | `contact` | `contact`: closing line. The link buttons are repeated below it |
 
 A section with nothing in it does not appear. To reorder or hide sections, list them in `sections`; the ones you leave out follow in their usual order:

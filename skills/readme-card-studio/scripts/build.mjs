@@ -85,7 +85,10 @@ export function toOptions(spec, base = '.') {
   if (palette) o.colors = structuredClone(PALETTES[palette]);
   for (const t of THEMES) Object.assign(o.colors[t], colors[t]);
   if (fontFile && !options.titleFont) options.titleFont = 'custom';
-  return sanitize({ ...o, ...options, ...(image ? { image: embedImage(image, base) } : {}) });
+  const full = sanitize({ ...o, ...options, ...(image ? { image: embedImage(image, base) } : {}) });
+  // the engine starts with "text" off; whoever wrote "markdown" wants to see it, unless they say otherwise
+  if (full.markdown.trim() && !options.sections?.some((s) => s.id === 'text')) full.sections.find((s) => s.id === 'text').on = true;
+  return full;
 }
 
 // fonts ----------------------------------------------------------------------
@@ -180,6 +183,14 @@ export function previewPage({ files, code }) {
 ${side('dark', '#0d1117', '#f0f6fc')}${side('light', '#ffffff', '#1f2328')}</html>`;
 }
 
+const REGION = /<!--\s*([\w:-]+):START\s*-->[\s\S]*?<!--\s*\1:END\s*-->/g;
+/** Blocks between NAME:START and NAME:END comments belong to an action (latest posts, stats): what is in the README now beats the copy in the spec. */
+export function keepRegions(next, current) {
+  const now = new Map([...current.matchAll(REGION)].map((m) => [m[1], m[0]])), found = new Set();
+  const text = next.replace(REGION, (block, name) => { found.add(name); return now.get(name) ?? block; });
+  return { text, lost: [...now.keys()].filter((name) => !found.has(name)) };
+}
+
 // command line ---------------------------------------------------------------
 function printOptions() {
   console.log(`Templates (look only, never the text): ${TEMPLATES.map((t) => `${t.id} (${t.mood})`).join(', ')}`);
@@ -205,7 +216,13 @@ function main() {
 
   const specPath = resolve(positionals[0]), spec = JSON.parse(readFileSync(specPath, 'utf8').replace(/^﻿/, ''));
   const result = build(spec, dirname(specPath)), out = resolve(v.out), readme = join(out, 'README.md');
-  const keep = 'README.md' in result.files && existsSync(readme) && !v.force && readFileSync(readme, 'utf8') !== result.files['README.md'];
+  const current = 'README.md' in result.files && existsSync(readme) ? readFileSync(readme, 'utf8') : null;
+  if (current !== null) {
+    const { text, lost } = keepRegions(result.files['README.md'], current);
+    result.files['README.md'] = text;
+    for (const name of lost) result.warnings.push(`The current README has a block that is updated automatically, ${name}, and the new one does not. Copy it into "markdown", comments included.`);
+  }
+  const keep = current !== null && !v.force && current !== result.files['README.md'];
   for (const [path, text] of Object.entries(result.files)) {
     const to = join(out, path === 'README.md' && keep ? 'README.generated.md' : path);
     mkdirSync(dirname(to), { recursive: true });

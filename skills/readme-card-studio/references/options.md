@@ -47,15 +47,11 @@ Look: `align` (`left`, `center`), `ctaStyle`, `ctaPos`, `ctaRadius`, `ctaSize`, 
 
 Look: `marker` (`dot`, `ring`, `square`, `diamond`, `number`, `none`), `itemBox` (box around each entry), `dateSide` (`right`, `under`), `itemGap`, `itemSize` (size of the role), `underline` (short line under the title).
 
-`flow` puts the entries side by side instead of in a list, the oldest first: `across` is a route with a planet for each entry, `stars` is a star chart with a real constellation for each one. Pick the constellation with `figure` on the item: `carina` (a ship's keel), `auriga` (the charioteer), `gemini` (the twins), `orion` (the hunter), `cassiopeia` (the queen) or `dipper` (the Big Dipper). It suits two to four entries with short texts; when an entry gets under 150 px, the list is used. `marker`, `itemBox` and `dateSide` do not apply, and `space` draws nothing more.
-
 ## Stack
 
 `title` and `groups`: `name` and `techs`, separated with commas.
 
 Look: `stackStyle` (`text`, or tags: `outline`, `tint`, `solid`) with `chipRadius`, `labelSide` (`left`, `top`), `itemGap`, `underline`.
-
-Two more styles for a space theme: `worlds` puts a planet, a star, a black hole and so on beside each category, and `stars` makes each category a constellation with a star for each tech. The first tech of each category is the brightest star, so put the main one first.
 
 ## Whole README
 

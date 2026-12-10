@@ -1,0 +1,85 @@
+# Options
+
+Names and limits come from `node scripts/build.mjs --options`. This file says what they are for. Every option is optional.
+
+## Contents
+
+- [Only in the spec](#only-in-the-spec)
+- [Every card](#every-card)
+- [Project](#project)
+- [Timeline](#timeline)
+- [Stack](#stack)
+- [Whole README](#whole-readme)
+- [Colors](#colors)
+
+## Only in the spec
+
+| Option | Use |
+|---|---|
+| `type` | `project` (default), `timeline`, `stack` or `readme` |
+| `template` | Starting look. Anything else you set wins over it |
+| `palette` | Replaces the template's colors |
+| `colors` | Changes single colors, see [Colors](#colors) |
+| `cards` | List of cards. Options outside the list apply to all of them. Each needs its own `file` |
+| `image` | Project card logo: path to a PNG, JPG, WebP, GIF or SVG up to 500 KB, relative to the spec. It is embedded in the card |
+| `fontFile` | Path to a TTF, OTF or WOFF, relative to the spec. Used for titles; set `"bodyFont": "custom"` to use it for the text too |
+
+## Every card
+
+- **Files:** `folder` (default `assets`), `file` (name without extension), `readmeWidth` (`auto`, `100%`, `49%` for two per row, `32%` for three per row), `alt` (made from the text when empty), `url` (what the card opens).
+- **Size:** `width`, `height` (minimum; the card grows with the text), `pad`, `gap` (between texts). GitHub shows READMEs about 840 px wide: use 840 for a full row, 420 for two per row, 280 for three.
+- **Frame:** `radius`, `borderWidth`, `borderStyle` (`solid`, `accent`, `gradient`, `dashed`), `bar` (color bar on one side) with `barSize`, `windowBar` (three dots on top).
+- **Background:** `fill` (`solid`, `gradient`, `none`), `angle` of the gradient, `pattern` with `patternOpacity`. Keep patterns under 0.25 so text stays readable.
+- **Letters:** `titleFont`, `titleWeight`, `bodyFont`, `bodyWeight`, `lineHeight`, and sizes `titleSize`, `descSize`, `metricSize`, `stackSize`, `kickerSize`. `kickerUpper` and `kickerSpacing` style the small category label.
+
+## Project
+
+Text: `kicker` (small label on top), `title`, `desc`, `metric` (highlighted line), `stack` (technologies, as plain text), `cta` (button text; the whole card is the link, through `url`).
+
+Look: `align` (`left`, `center`), `ctaStyle`, `ctaPos`, `ctaRadius`, `ctaSize`, `imageSize`, `imageRadius`.
+
+## Timeline
+
+`title` and `items`, newest first: `role`, `org`, `date`, `desc`. Any of them can be left out.
+
+Look: `marker` (`dot`, `ring`, `square`, `diamond`, `number`, `none`), `itemBox` (box around each entry), `dateSide` (`right`, `under`), `itemGap`, `itemSize` (size of the role), `underline` (short line under the title).
+
+## Stack
+
+`title` and `groups`: `name` and `techs`, separated with commas.
+
+Look: `stackStyle` (`text`, or tags: `outline`, `tint`, `solid`) with `chipRadius`, `labelSide` (`left`, `top`), `itemGap`, `underline`.
+
+## Whole README
+
+Sections, in the order they start:
+
+| Section | Options |
+|---|---|
+| `banner` | `title` (name), `desc` (one line) |
+| `links` | `links`: `label`, `url`. Up to 8 buttons |
+| `metrics` | `metrics`: `value`, `label`. Up to 4 |
+| `about` | `about` |
+| `projects` | `projectsTitle`, `projects` (the same text options as a project card, with `url`), `perRow` (`"1"`, `"2"`, `"3"`), `shown` (how many stay visible), `moreTitle` (title of the folded rest) |
+| `timeline` | `timelineTitle`, `items` |
+| `stack` | `stackTitle`, `groups` |
+| `text` | `markdown`: free Markdown, for install steps, badges or pictures of your own. Off until you turn it on |
+| `contact` | `contact`: closing line. The link buttons are repeated below it |
+
+A section with nothing in it does not appear. To reorder or hide sections, list them in `sections`; the ones you leave out follow in their usual order:
+
+```json
+"sections": [{ "id": "banner", "on": true }, { "id": "projects", "on": true }, { "id": "text", "on": true }, { "id": "metrics", "on": false }]
+```
+
+Sizes inside a README are fixed so that the cards line up. The look options (template, colors, fonts, frame, background) and the `marker`, `stackStyle`, `align` and `cta…` options apply to all of it.
+
+## Colors
+
+`colors` has `dark` and `light`, for the two GitHub themes. Set both, because readers use both. Roles: `bg`, `bg2` (end of the gradient), `border`, `title`, `desc`, `kicker`, `metric`, `stack`, `accent` (button, markers, texture).
+
+```json
+"colors": { "dark": { "accent": "#7ee2a8", "metric": "#7ee2a8" }, "light": { "accent": "#116b3a", "metric": "#116b3a" } }
+```
+
+A brand color that works on dark is usually too light for the light theme: use a darker shade there. The script warns when contrast is under 4.5.

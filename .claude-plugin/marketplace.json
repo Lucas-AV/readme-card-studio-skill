@@ -1,0 +1,6 @@
+{
+  "name": "readme-card-studio",
+  "owner": { "name": "Lucas Alves Vilela", "url": "https://github.com/Lucas-AV" },
+  "metadata": { "description": "Skills for GitHub READMEs made of SVG cards." },
+  "plugins": [{ "name": "readme-card-studio", "source": "./", "description": "Builds GitHub READMEs out of SVG cards: projects, timeline, tech stack or a whole profile page, in dark and light versions." }]
+}

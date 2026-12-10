@@ -24,6 +24,7 @@ It needs Node.js 18.17 or newer, and nothing else.
 - "Turn my experience into a timeline card, something that looks like a terminal."
 - "Make the cards move a little."
 - "I changed the card here, update the README: (studio link)"
+- "Change the colors of the card in assets/card.svg."
 
 ## Use it without an agent
 
@@ -37,6 +38,8 @@ The spec is described in [`references/options.md`](skills/readme-card-studio/ref
 ## What it does on your computer
 
 The script reads the spec, plus the logo and font files it names. It writes the SVG files, the preview you ask for and, for a whole README, `README.md`. It does not replace an existing `README.md` unless told to with `--force`. It makes no network requests.
+
+The settings of each card are saved inside its SVG, and those of a whole README in a comment at the end of `README.md`, so they can be opened and edited later. The text of hidden sections is left out.
 
 The "adjust by hand" link holds the text of your card after the `#`, a part that browsers do not send to servers. Anyone you give the link to can read it.
 

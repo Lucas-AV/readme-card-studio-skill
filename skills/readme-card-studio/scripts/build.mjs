@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import opentype from '../engine/vendor/opentype.module.js';
 import { FAMILIES, FIELDS, PALETTES, SECTIONS, TEXT_ROLES, THEMES, TYPES, cardPath, contrast, defaults, isLink, readmeCode, renderCard, sanitize } from '../engine/card.js';
-import { TEMPLATES, applyTemplate } from '../engine/templates.js';
+import { TEMPLATES, animate, applyTemplate } from '../engine/templates.js';
 import { readmeFiles, readmeParts, readmePieces } from '../engine/readme.js';
 
 const STUDIO = 'https://lucas-av.github.io/readme-card-studio/';
@@ -19,7 +19,7 @@ const HELP = `Usage:
       Print every template, palette, font and option.`;
 
 // spec -----------------------------------------------------------------------
-const EXTRA = ['template', 'palette', 'fontFile', 'image', 'colors', 'type'];
+const EXTRA = ['template', 'palette', 'fontFile', 'image', 'colors', 'type', 'motion'];
 const show = (v) => { const s = JSON.stringify(v); return s.length > 60 ? `${s.slice(0, 60)}…` : s; };
 const describe = (f) => ({
   text: () => `text, up to ${f.max} characters`,
@@ -54,6 +54,7 @@ function check(spec, type) {
   }
   if (spec.palette !== undefined && !PALETTES[spec.palette]) errors.push(`"palette" must be one of ${Object.keys(PALETTES).join(', ')}.`);
   if (spec.template !== undefined && !TEMPLATES.some((t) => t.id === spec.template)) errors.push(`"template" must be one of ${TEMPLATES.map((t) => t.id).join(', ')}.`);
+  if (spec.motion !== undefined && typeof spec.motion !== 'boolean') errors.push('"motion" must be true or false. To pick the effects, use "textMotion" and "cardMotion".');
   for (const [theme, roles] of Object.entries(spec.colors ?? {})) {
     if (!THEMES.includes(theme)) { errors.push(`"colors.${theme}" is not known. Use dark and light.`); continue; }
     for (const [role, color] of Object.entries(roles ?? {})) {
@@ -79,9 +80,10 @@ export function toOptions(spec, base = '.') {
   if (!TYPES.includes(type)) throw new Error(`"type" must be one of ${TYPES.join(', ')}.`);
   const errors = check(spec, type);
   if (errors.length) throw new Error(errors.join('\n'));
-  const { template, palette, colors = {}, image, fontFile, ...options } = spec;
+  const { template, palette, colors = {}, image, fontFile, motion, ...options } = spec;
   let o = defaults(type);
   if (template) o = applyTemplate(o, TEMPLATES.find((t) => t.id === template));
+  if (motion) o = animate(o); // the movement made for the template; textMotion and cardMotion still win over it
   if (palette) o.colors = structuredClone(PALETTES[palette]);
   for (const t of THEMES) Object.assign(o.colors[t], colors[t]);
   if (fontFile && !options.titleFont) options.titleFont = 'custom';
@@ -194,6 +196,7 @@ export function keepRegions(next, current) {
 // command line ---------------------------------------------------------------
 function printOptions() {
   console.log(`Templates (look only, never the text): ${TEMPLATES.map((t) => `${t.id} (${t.mood})`).join(', ')}`);
+  console.log(`Movement of each template, with "motion": true, as text + card: ${TEMPLATES.map((t) => `${t.id} ${t.motion.join(' + ')}`).join(', ')}`);
   console.log(`Palettes: ${Object.keys(PALETTES).join(', ')}`);
   console.log(`Color roles, for dark and light: ${Object.keys(PALETTES.ember.dark).join(', ')}`);
   console.log(`Fonts: ${Object.keys(FAMILIES).join(', ')}\n`);

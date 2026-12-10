@@ -105,3 +105,11 @@ test('blocks updated by an action survive a rebuild', (t) => {
   assert.match(run(spec, '--out', dir, '--force').stdout, /Warning: .*WAKA/);
   assert.match(readFileSync(readme, 'utf8'), /POSTS:START -->\nnew\n/);
 });
+
+test('"motion" plays the movement of the template, and single effects win over it', () => {
+  const svg = (spec) => build({ title: 'Oi', desc: 'D', ...spec }).files['assets/card.svg'];
+  assert.doesNotMatch(svg({ template: 'neon' }), /<style/);
+  assert.match(svg({ template: 'neon', motion: true }), /prefers-reduced-motion:no-preference/);
+  assert.deepEqual(['textMotion', 'cardMotion'].map((k) => toOptions({ template: 'neon', palette: 'gold', motion: true, textMotion: 'type' })[k]), ['type', 'orbit']);
+  assert.throws(() => build({ title: 'Oi', motion: 'neon' }), /"motion" must be true or false/);
+});

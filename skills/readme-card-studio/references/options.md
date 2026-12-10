@@ -99,7 +99,7 @@ In a whole README the link buttons stay still and the small cards only animate t
 
 ## Space
 
-`space` draws something in the bottom right corner, under the text, in the card's own colors: `planet`, `rings`, `system`, `moon`, `eclipse`, `pulsar`, `supernova`, `binary`, `galaxy`, `constellation`, `satellite`. `comet` and `meteors` cross the whole card instead. The second color is `kicker`.
+`space` draws something in the bottom right corner, under the text, in the card's own colors: `planet`, `rings`, `system`, `moon`, `eclipse`, `pulsar`, `supernova`, `binary`, `galaxy`, `constellation`, `meteors`, `satellite`. `comet` crosses the whole card instead. The second color is `kicker`.
 
 It is a still picture until the card has a `textMotion` or `cardMotion`, and it adds to them: `"cardMotion": "pop", "motionLoop": true` brings the card in once and keeps the planet turning. In a set, give each card a different one that fits its subject.
 

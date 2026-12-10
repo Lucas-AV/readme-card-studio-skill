@@ -112,7 +112,7 @@ Then look at the result. If you can open a browser or take screenshots, open the
 - **Cards:** paste the printed code where it belongs, and keep the rest of the README as it was. To put something between cards, such as badges under a header, split the code into two `<p align="center">` blocks. Keep each `<picture>` on its one line, or GitHub separates the link from the picture.
 - When a header card replaces the `#` title, do not repeat the same words right below it. Keep the other headings as text, because links point to them.
 - **Whole README:** when a `README.md` already exists, the script leaves it alone and writes `README.generated.md`. Compare the two and carry over anything that would be lost, such as install steps, badges or licenses (free Markdown goes in the `markdown` option). Use `--force` only after the user agrees to replace it, then delete `README.generated.md`.
-- The SVG files must be committed with the README, or the pictures will be broken. Do not commit or push unless the user asked for it.
+- The SVG files must be committed with the README, or the pictures will be broken. They hold the spec of the card, and `README.md` holds the one of the page in a comment at the end; keep that comment, since it is what lets the page be opened and edited again. Do not commit or push unless the user asked for it.
 - A profile page is the `README.md` of a public repository named after the username.
 
 Finish by telling the user which files are new, including `readme-cards.json`, and giving the "Adjust by hand" link the script printed (one per card when there are several). It opens the same card in the [studio](https://lucas-av.github.io/readme-card-studio/), where they can change anything visually. The text of the card is inside that link, so treat it as private if the content is.
@@ -125,6 +125,8 @@ When the user sends a studio link, turn it into a spec and rebuild:
 node build.mjs --from-link "<link>" > readme-cards.json
 ```
 
+When there is no link and no `readme-cards.json`, the files themselves have the settings: `--from-file assets/card.svg` prints the spec of one card, and `--from-file README.md` the spec of a whole README made here. Use it to change a card without guessing how it was made. A README with several single cards has one spec per SVG.
+
 If `readme-cards.json` already exists, write to another file and merge, because this replaces it. To add more cards in the same style, keep the look options at the top level, move the text ones (`kicker`, `title`, `desc`, `metric`, `stack`, `cta`, `url`) into the first entry of `cards`, and give every entry its own `file`.
 
-Uploaded logos and fonts do not travel in links. Ask for the files and set `image` or `fontFile`.
+Uploaded logos do not travel in links, though an SVG has its own. Uploaded fonts travel in neither. Ask for the files and set `image` or `fontFile`.

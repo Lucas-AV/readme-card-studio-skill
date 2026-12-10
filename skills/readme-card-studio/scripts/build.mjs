@@ -5,7 +5,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import opentype from '../engine/vendor/opentype.module.js';
-import { FAMILIES, FIELDS, PALETTES, SECTIONS, TEXT_ROLES, THEMES, TYPES, cardPath, contrast, defaults, isLink, readmeCode, renderCard, sanitize } from '../engine/card.js';
+import { FAMILIES, FIELDS, PALETTES, SECTIONS, TEXT_ROLES, THEMES, TYPES, cardPath, changes, contrast, defaults, isLink, readSettings, readmeCode, renderCard, sanitize } from '../engine/card.js';
 import { TEMPLATES, animate, applyTemplate } from '../engine/templates.js';
 import { readmeFiles, readmeParts, readmePieces } from '../engine/readme.js';
 
@@ -15,6 +15,8 @@ const HELP = `Usage:
       Write the cards. For a README, also write README.md (--force replaces an existing one).
   node build.mjs --from-link "<studio link>"
       Print the spec of a card made in ${STUDIO}
+  node build.mjs --from-file <card.svg or README.md>
+      Print the spec a file was made from. Files made before December 2026 do not have it.
   node build.mjs --options
       Print every template, palette, font and option.`;
 
@@ -123,9 +125,7 @@ function review(o, missing, links) {
 
 /** The same settings, open in the page, for changes by hand. */
 export function studioLink(o) {
-  const { image, ...rest } = o, base = { ...defaults(o.type), type: '' };
-  const changed = Object.fromEntries(Object.entries(rest).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(base[k])));
-  return `${STUDIO}#c=${encodeURIComponent(JSON.stringify(changed))}`;
+  return `${STUDIO}#c=${encodeURIComponent(JSON.stringify(changes(o)))}`;
 }
 
 /**
@@ -153,7 +153,7 @@ export function build(spec, base = '.') {
       if (cards) throw new Error(`${where}a README cannot be one of several cards. Put it in its own spec.`);
       const parts = readmeParts(o, getFont), pieces = readmePieces(parts);
       if (!pieces.length && !parts.length) throw new Error('This README is empty. Fill in at least one section, such as "title" or "projects".');
-      for (const [path, text] of Object.entries(readmeFiles(parts, getFont))) add(path, text);
+      for (const [path, text] of Object.entries(readmeFiles(parts, getFont, o))) add(path, text);
       for (const p of pieces) {
         for (const ch of renderCard(p.o, 'dark', getFont).missing) missing.add(ch);
         if ((p.o.url.trim() || p.field('url').startsWith('links.')) && !isLink(p.o.url)) bad.push(p.o.url);
@@ -207,14 +207,20 @@ function printOptions() {
 function fromLink(link) {
   const at = link.indexOf('#c=');
   if (at < 0) throw new Error(`That is not a studio link. It should look like ${STUDIO}#c=…`);
-  const o = sanitize(JSON.parse(decodeURIComponent(link.slice(at + 3)))), base = { ...defaults(o.type), type: '' };
-  return Object.fromEntries(Object.entries(o).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(base[k])));
+  return changes(sanitize(JSON.parse(decodeURIComponent(link.slice(at + 3)))));
+}
+
+function fromFile(path) {
+  const o = readSettings(readFileSync(path, 'utf8'));
+  if (!o) throw new Error(`${path} does not have the settings of a card. Only an SVG or README.md made by this script or by ${STUDIO}, since December 2026, has them.`);
+  return { ...changes(o), ...(o.image ? { image: o.image } : {}) };
 }
 
 function main() {
-  const { values: v, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: 'string', default: '.' }, preview: { type: 'string' }, force: { type: 'boolean' }, options: { type: 'boolean' }, 'from-link': { type: 'string' }, help: { type: 'boolean' } } });
+  const { values: v, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: 'string', default: '.' }, preview: { type: 'string' }, force: { type: 'boolean' }, options: { type: 'boolean' }, 'from-link': { type: 'string' }, 'from-file': { type: 'string' }, help: { type: 'boolean' } } });
   if (v.options) return printOptions();
   if (v['from-link']) return console.log(JSON.stringify(fromLink(v['from-link']), null, 2));
+  if (v['from-file']) return console.log(JSON.stringify(fromFile(v['from-file']), null, 2));
   if (v.help || positionals.length !== 1) { console.log(HELP); process.exitCode = v.help ? 0 : 1; return; }
 
   const specPath = resolve(positionals[0]), spec = JSON.parse(readFileSync(specPath, 'utf8').replace(/^﻿/, ''));

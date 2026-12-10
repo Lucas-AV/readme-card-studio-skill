@@ -1,7 +1,7 @@
 {
   "name": "readme-card-studio",
   "description": "Builds GitHub READMEs out of SVG cards: projects, timeline, tech stack or a whole profile page, in dark and light versions.",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "author": { "name": "Lucas Alves Vilela", "url": "https://github.com/Lucas-AV" },
   "homepage": "https://lucas-av.github.io/readme-card-studio/",
   "repository": "https://github.com/Lucas-AV/readme-card-studio-skill",

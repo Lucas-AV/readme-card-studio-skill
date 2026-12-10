@@ -11,6 +11,7 @@ Names and limits come from `node scripts/build.mjs --options`. This file says wh
 - [Stack](#stack)
 - [Whole README](#whole-readme)
 - [Colors](#colors)
+- [Movement](#movement)
 
 ## Only in the spec
 
@@ -20,6 +21,7 @@ Names and limits come from `node scripts/build.mjs --options`. This file says wh
 | `template` | Starting look. Anything else you set wins over it |
 | `palette` | Replaces the template's colors |
 | `colors` | Changes single colors, see [Colors](#colors) |
+| `motion` | `true` plays the movement made for the template, see [Movement](#movement) |
 | `cards` | List of cards. Options outside the list apply to all of them. Each needs its own `file` |
 | `image` | Project card logo: path to a PNG, JPG, WebP, GIF or SVG up to 500 KB, relative to the spec. It is embedded in the card |
 | `fontFile` | Path to a TTF, OTF or WOFF, relative to the spec. Used for titles; set `"bodyFont": "custom"` to use it for the text too |
@@ -83,3 +85,13 @@ Sizes inside a README are fixed so that the cards line up. The look options (tem
 ```
 
 A brand color that works on dark is usually too light for the light theme: use a darker shade there. The script warns when contrast is under 4.5.
+
+## Movement
+
+`"motion": true` is enough: each template has its own pair. To mix, set the two by hand:
+
+- `textMotion`, how the title comes in (the other texts only fade in with it): `none`, `fade`, `rise`, `slide`, `wipe` (written left to right), `focus`, `letters`, `type` (typed, with a cursor), `draw` (outline first), `flicker` (a sign switching on), `wave`.
+- `cardMotion`, what happens around the text: `none`, `trace` (border drawn), `scan`, `breathe`, `ripple`, `spark`, `sheen`, `pop`, `line`, `load`, `twinkle`, `orbit` (lights around the border), `guides`, `sun`, `curtain`, `doodle` (hand-drawn underline), `tide`.
+- `motionLoop`: `true` repeats the card movement forever; the text still comes in once. It pulls attention away from reading, so use it only if the user asks, and on one card rather than a whole page. `pop` and `curtain` never repeat.
+
+In a whole README the link buttons stay still and the small cards only animate their text. Cards start when the page loads, so one far down the page may have finished before the reader gets there. To check the final look without waiting, open the preview and let it play for five seconds.

@@ -39,6 +39,8 @@ For the look, choose one `template`, and change `palette` or fonts only with a r
 
 Match the subject: `terminal` or `window` for developer tools, `bold` for something loud, `classic` when in doubt. Use the same template for every card in one README so they read as a set.
 
+Cards are still unless you add `"motion": true`, which plays the movement made for that template: `terminal` types its title, `cosmos` twinkles, `notebook` underlines by hand. Use it when the user asks for something animated or lively, or offer it in one line; do not turn it on silently. It plays once, stops within five seconds, and people who set their system to reduce motion see the finished card.
+
 A template alone looks like everybody else's. Add one thing that belongs only to this subject: the project's own colors through `colors`, its logo, or a simple drawing you make as an SVG without text (a route for a delivery tool, a grid for a table library) and pass to a project card as `image`.
 
 ## 3. Write the spec

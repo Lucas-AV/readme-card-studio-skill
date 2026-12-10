@@ -22,6 +22,7 @@ It needs Node.js 18.17 or newer, and nothing else.
 - "Make my GitHub profile README look good. My projects are in this folder."
 - "Add cards for these three projects to the README, two per row."
 - "Turn my experience into a timeline card, something that looks like a terminal."
+- "Make the cards move a little."
 - "I changed the card here, update the README: (studio link)"
 
 ## Use it without an agent

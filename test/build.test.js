@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FIELDS } from '../skills/readme-card-studio/engine/card.js';
-import { build, previewPage, studioLink, toOptions } from '../skills/readme-card-studio/scripts/build.mjs';
+import { build, keepRegions, previewPage, studioLink, toOptions } from '../skills/readme-card-studio/scripts/build.mjs';
 
 const skill = fileURLToPath(new URL('../skills/readme-card-studio/', import.meta.url)), script = join(skill, 'scripts', 'build.mjs');
 const folder = (t) => { const d = mkdtempSync(join(tmpdir(), 'rcs-')); t.after(() => rmSync(d, { recursive: true, force: true })); return d; };
@@ -87,4 +87,21 @@ test('the preview shows both themes and runs nothing', () => {
   assert.equal(page.match(/data:image\/svg\+xml;base64/g).length, 2);
   assert.match(page, /default-src 'none'/);
   assert.doesNotMatch(page, /src="assets/);
+});
+
+test('writing "markdown" is enough to show it, and it can still be turned off', () => {
+  const readme = (extra) => build({ type: 'readme', title: 'Ana', contact: 'Oi', markdown: '## Install', ...extra }).files['README.md'];
+  assert.match(readme(), /banner[\s\S]*## Install[\s\S]*contact/);
+  assert.match(readme({ sections: [{ id: 'banner', on: true }] }), /## Install/);
+  assert.doesNotMatch(readme({ sections: [{ id: 'text', on: false }] }), /## Install/);
+});
+
+test('blocks updated by an action survive a rebuild', (t) => {
+  const block = (name, text) => `<!-- ${name}:START -->\n${text}\n<!-- ${name}:END -->`;
+  assert.deepEqual(keepRegions(`a ${block('POSTS', 'old')} b`, `${block('POSTS', 'new $& $1')} ${block('WAKA', 'x')}`), { text: `a ${block('POSTS', 'new $& $1')} b`, lost: ['WAKA'] });
+  const dir = folder(t), spec = join(dir, 's.json'), readme = join(dir, 'README.md');
+  writeFileSync(spec, JSON.stringify({ type: 'readme', title: 'Ana', markdown: block('POSTS', 'old') }));
+  writeFileSync(readme, `${block('POSTS', 'new')}\n${block('WAKA', 'x')}`);
+  assert.match(run(spec, '--out', dir, '--force').stdout, /Warning: .*WAKA/);
+  assert.match(readFileSync(readme, 'utf8'), /POSTS:START -->\nnew\n/);
 });

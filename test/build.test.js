@@ -113,3 +113,17 @@ test('"motion" plays the movement of the template, and single effects win over i
   assert.deepEqual(['textMotion', 'cardMotion'].map((k) => toOptions({ template: 'neon', palette: 'gold', motion: true, textMotion: 'type' })[k]), ['type', 'orbit']);
   assert.throws(() => build({ title: 'Oi', motion: 'neon' }), /"motion" must be true or false/);
 });
+
+test('a file gives back the spec it was made from', (t) => {
+  const dir = folder(t);
+  const image = 'data:image/png;base64,AAAA', from = (name, text) => { writeFileSync(join(dir, name), text); return JSON.parse(execFileSync(process.execPath, [script, '--from-file', join(dir, name)], { encoding: 'utf8' })); };
+  const card = { template: 'neon', title: 'A & <b>', desc: 'x -- y', motion: true, image }, svg = build(card).files['assets/card-light.svg'];
+  assert.deepEqual(build(from('card.svg', svg)).files['assets/card-light.svg'], svg);
+  const readme = { type: 'readme', title: 'Ana', about: 'oculto', markdown: '<!-- B:START -->x<!-- B:END -->', sections: [{ id: 'banner', on: true }, { id: 'about', on: false }, { id: 'text', on: true }] }, md = build(readme).files['README.md'];
+  assert.ok(!md.includes('oculto'));
+  assert.equal(build(from('README.md', md)).files['README.md'], md);
+  assert.equal(keepRegions(md, md).text, md);
+  writeFileSync(join(dir, 'other.svg'), '<svg/>');
+  const { status, stderr } = run('--from-file', join(dir, 'other.svg'));
+  assert.ok(status === 1 && stderr.includes('does not have the settings'));
+});

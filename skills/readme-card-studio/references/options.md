@@ -12,6 +12,7 @@ Names and limits come from `node scripts/build.mjs --options`. This file says wh
 - [Whole README](#whole-readme)
 - [Colors](#colors)
 - [Movement](#movement)
+- [Space](#space)
 
 ## Only in the spec
 
@@ -92,6 +93,14 @@ A brand color that works on dark is usually too light for the light theme: use a
 
 - `textMotion`, how the title comes in (the other texts only fade in with it): `none`, `fade`, `rise`, `slide`, `wipe` (written left to right), `focus`, `letters`, `type` (typed, with a cursor), `draw` (outline first), `flicker` (a sign switching on), `wave`.
 - `cardMotion`, what happens around the text: `none`, `trace` (border drawn), `scan`, `breathe`, `ripple`, `spark`, `sheen`, `pop`, `line`, `load`, `twinkle`, `orbit` (lights around the border), `guides`, `sun`, `curtain`, `doodle` (hand-drawn underline), `tide`.
-- `motionLoop`: `true` repeats the card movement forever; the text still comes in once. It pulls attention away from reading, so use it only if the user asks, and on one card rather than a whole page. `pop` and `curtain` never repeat.
+- `motionLoop`: `true` repeats the card movement forever; the text still comes in once. It pulls attention away from reading, so use it only if the user asks, and on one card rather than a whole page. `pop` and `curtain` never repeat, but a `space` picture on the same card does.
 
 In a whole README the link buttons stay still and the small cards only animate their text. Cards start when the page loads, so one far down the page may have finished before the reader gets there. To check the final look without waiting, open the preview and let it play for five seconds.
+
+## Space
+
+`space` draws something in the bottom right corner, under the text, in the card's own colors: `planet`, `rings`, `system`, `moon`, `eclipse`, `pulsar`, `supernova`, `binary`, `galaxy`, `constellation`, `satellite`. `comet` and `meteors` cross the whole card instead. The second color is `kicker`.
+
+It is a still picture until the card has a `textMotion` or `cardMotion`, and it adds to them: `"cardMotion": "pop", "motionLoop": true` brings the card in once and keeps the planet turning. In a set, give each card a different one that fits its subject.
+
+A description beside the picture gets narrower to stay clear of it. Cards under about 400 px have no room for that, so keep their descriptions to two lines. On a `timeline`, dates and long texts on the right can meet the picture.

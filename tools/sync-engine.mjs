@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const [from, flag] = process.argv.slice(2), to = fileURLToPath(new URL('../skills/readme-card-studio/engine/', import.meta.url));
 if (!from || !existsSync(join(from, 'card.js'))) { console.error('Give the path of a readme-card-studio checkout.'); process.exit(1); }
 const list = (dir) => readdirSync(join(from, dir)).map((f) => `${dir}/${f}`);
-const files = ['card.js', 'motion.js', 'templates.js', 'readme.js', 'LICENSE', ...list('vendor'), ...list('fonts')];
+const files = ['card.js', 'motion.js', 'space.js', 'templates.js', 'readme.js', 'LICENSE', ...list('vendor'), ...list('fonts')];
 // line endings depend on the checkout, not on the content
 const text = (path) => (/\.(js|txt)$|LICENSE$/.test(path) ? readFileSync(path, 'utf8').replaceAll('\r\n', '\n') : readFileSync(path).toString('base64'));
 
